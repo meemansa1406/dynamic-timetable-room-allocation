@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Timetable & Room Allocation System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        /* ✅ FIXED: Changed .body to body */
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+        
+        .container {
+            display: flex;
+            width: 95%;
+            max-width: 1100px;
+            height: 85vh;
+            max-height: 650px;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .left-section {
+            flex: 1;
+            background: linear-gradient(rgba(26, 42, 108, 0.9), rgba(178, 31, 31, 0.9));
+            color: white;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+        
+        .content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .content h1 {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            line-height: 1.2;
+        }
+        
+        .content p {
+            font-size: 1rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+        
+        .features {
+            margin-top: 20px;
+        }
+        
+        .feature-category {
+            margin-bottom: 20px;
+        }
+        
+        .feature-category h3 {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            padding-bottom: 5px;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .feature-number {
+            background: rgba(255, 255, 255, 0.2);
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-weight: bold;
+            flex-shrink: 0;
+            font-size: 0.8rem;
+        }
+        
+        .right-section {
+            flex: 1;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .login-container {
+            max-width: 350px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .login-header h2 {
+            color: #1a2a6c;
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+        
+        .login-header p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #555;
+            font-size: 0.9rem;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+        
+        .form-group input:focus {
+            border-color: #1a2a6c;
+            box-shadow: 0 0 0 2px rgba(26, 42, 108, 0.2);
+            outline: none;
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 10px;
+            background: linear-gradient(to right, #1a2a6c, #b21f1f);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .demo-access {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+            text-align: center;
+        }
+        
+        .demo-access p {
+            margin-bottom: 8px;
+            color: #666;
+            font-size: 0.85rem;
+        }
+        
+        .demo-credentials {
+            background: #f8f9fa;
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            border: 1px solid #e9ecef;
+        }
+        
+        .demo-credentials span {
+            font-weight: 600;
+            color: #1a2a6c;
+        }
+        
+        .error-message {
+            color: #d32f2f;
+            background: #ffebee;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 0.9rem;
+            border: 1px solid #ffcdd2;
+        }
+        
+        @media (max-width: 768px) {
+            /* ✅ FIXED: Also change here */
+            body {
+                height: auto;
+                overflow: auto;
+                padding: 10px;
+            }
+            
+            .container {
+                flex-direction: column;
+                height: auto;
+                max-height: none;
+            }
+            
+            .left-section {
+                padding: 20px;
+            }
+            
+            .right-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="left-section">
+            <div class="logo">Admin Portal</div>
+            
+            <div class="content">
+                <h1>Smart Timetable & Room Allocation System</h1>
+                <p>AI-powered scheduling platform that eliminates conflicts and optimizes resource allocation for educational institutions.</p>
+                
+                <div class="features">
+                    <div class="feature-category">
+                        <h3>Optimization</h3>
+                        <div class="feature-item">
+                            <div class="feature-number">1</div>
+                            <div>Create algorithms for perfect schedules<br>Real-time room availability tracking</div>
+                        </div>
+                    </div>
+                    
+                    <div class="feature-category">
+                        <h3>Live Analytics</h3>
+                        <div class="feature-item">
+                            <div class="feature-number">2</div>
+                            <div>Resource utilization insights<br>Comprehensive analytics dashboard</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="right-section">
+            <div class="login-container">
+                <div class="login-header">
+                    <h2>Login to Dashboard</h2>
+                    <p>Access your admin dashboard</p>
+                </div>
+                
+                <!-- Error Message Display -->
+                {% if error %}
+                <div class="error-message">
+                    {{ error }}
+                </div>
+                {% endif %}
+                
+                <form id="loginForm" action="/login" method="POST">
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" name="username" value="admin">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" placeholder="Enter your password">
+                    </div>
+                    
+                    <button type="submit" class="login-btn">Login</button>
+                </form>
+                
+                <div class="demo-access">
+                    <p>Demo Access</p>
+                    <div class="demo-credentials">
+                        Username: <span>admin</span> | Password: <span>admin123</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Auto-fill demo password on click for convenience
+        document.getElementById('password').addEventListener('focus', function() {
+            if(this.value === '') {
+                this.value = 'admin123';
+            }
+        });
+        
+        // Optional: Keep form submission for better UX
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            const password = document.getElementById('password').value;
+            if (!password) {
+                e.preventDefault();
+                alert('Please enter your password');
+            }
+        });
+    </script>
+</body>
+</html>

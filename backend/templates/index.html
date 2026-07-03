@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Timetable System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar public-nav">
+        <div class="nav-content">
+            <a href="/" class="logo">🎓 EduSchedule</a>
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/timetable">View Timetable</a>
+                <a href="/rooms">Find Rooms</a>
+                <a href="/login">Admin Login</a>
+            </div>
+        </div>
+    </nav>
+     <div class="main-container">
+        <div class="container">
+            <div class="card" style="text-align: center; padding: 50px;">
+                <h1>Welcome to Smart Timetable System</h1>
+                <p>AI-powered timetable generation and room allocation</p>
+                
+                <div style="margin: 30px 0;">
+                    <a href="/timetable" class="btn btn-primary">View Timetable</a>
+                    <a href="/rooms" class="btn btn-success">Find Empty Rooms</a>
+                    <a href="/login" class="btn">Admin Panel</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // Quick room finder on home page
+    async function quickFindRooms() {
+        try {
+            const response = await fetch('/empty-rooms?day=monday&period=3');
+            const rooms = await response.json();
+            
+            if (rooms.length > 0) {
+                alert(`Found ${rooms.length} empty rooms right now!`);
+            } else {
+                alert('No empty rooms available at the moment.');
+            }
+        } catch (error) {
+            alert('Error finding rooms');
+        }
+    }
+    </script>
+</body>
+</html>

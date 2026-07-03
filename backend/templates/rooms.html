@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Find Empty Rooms</title>
+    <link rel="stylesheet" href="{{ url_for('serve_css', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-content">
+            <a href="/" class="logo">🏫 Room Finder</a>
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/timetable">Timetable</a>
+                <a href="/rooms">Rooms</a>
+                <a href="/login">Admin</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="container">
+            <div class="card">
+                <h2>Find Empty Rooms</h2>
+                
+                <div style="display: flex; gap: 15px; margin: 20px 0;">
+                    <select id="daySelect">
+                        <option value="monday">Monday</option>
+                        <option value="tuesday">Tuesday</option>
+                        <option value="wednesday">Wednesday</option>
+                        <option value="thursday">Thursday</option>
+                        <option value="friday">Friday</option>
+                    </select>
+                    
+                    <select id="periodSelect">
+                        <option value="1">Period 1</option>
+                        <option value="2">Period 2</option>
+                        <option value="3">Period 3</option>
+                        <option value="4">Period 4</option>
+                        <option value="5">Period 5</option>
+                        <option value="6">Period 6</option>
+                        <option value="7">Period 7</option>
+                        <option value="8">Period 8</option>
+                    </select>
+                    
+                    <button class="btn btn-primary" onclick="findRooms()">Find Rooms</button>
+                </div>
+                
+                <div id="roomsResult"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    let allRooms = [];
+
+    async function findRooms() {
+        const day = document.getElementById('daySelect').value;
+        const period = document.getElementById('periodSelect').value;
+        
+        document.getElementById('roomsResult').innerHTML = '<p>🔍 Searching for empty rooms...</p>';
+        
+        try {
+            const response = await fetch(`/empty-rooms?day=${day}&period=${period}`);
+            const rooms = await response.json();
+            allRooms = rooms;
+            
+            displayRooms(rooms);
+        } catch (error) {
+            document.getElementById('roomsResult').innerHTML = '<p>❌ Error loading rooms. Please try again.</p>';
+        }
+    }
+
+    function displayRooms(rooms) {
+        let html = '<h3>🏫 Available Empty Rooms:</h3>';
+        
+        if (rooms.length > 0) {
+            html += `<p>Found <strong>${rooms.length}</strong> empty rooms:</p>`;
+            
+            rooms.forEach(room => {
+                const roomTypeIcon = room.room_type === 'lab' ? '🔬' : 
+                                   room.room_type === 'auditorium' ? '🎭' : '🏫';
+                
+                html += `
+                <div class="room-card">
+                    <div class="room-header">
+                        ${roomTypeIcon} <strong>${room.room_name}</strong>
+                        <span class="capacity">Capacity: ${room.capacity}</span>
+                    </div>
+                    <div class="room-details">
+                        Type: ${room.room_type} | 
+                        Facilities: ${room.facilities || 'Standard'}
+                    </div>
+                    <button class="btn-small" onclick="openReservationModal('${room.room_code}', '${room.room_name}')">
+                        📌 Reserve Room
+                    </button>
+                </div>`;
+            });
+        } else {
+            html = `
+            <div style="text-align: center; padding: 20px;">
+                <h3>😔 No Empty Rooms</h3>
+                <p>All rooms are occupied during this time slot.</p>
+                <p>Try a different day or period.</p>
+            </div>`;
+        }
+        
+        document.getElementById('roomsResult').innerHTML = html;
+    }
+
+    // NEW RESERVATION FUNCTIONS
+    function openReservationModal(roomCode, roomName) {
+        const day = document.getElementById('daySelect').value;
+        const period = document.getElementById('periodSelect').value;
+        
+        const modalHTML = `
+            <div id="reservationModal" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); display:flex; justify-content:center; align-items:center; z-index:1000;">
+                <div style="background:white; padding:25px; border-radius:10px; width:400px; max-width:90vw;">
+                    <h3 style="color:#1a2a6c; margin-bottom:15px; text-align:center;">Reserve ${roomName}</h3>
+                    <p style="margin-bottom:15px;"><strong>Room:</strong> ${roomCode} - ${roomName}</p>
+                    
+                    <div style="margin:15px 0;">
+                        <label style="display:block; margin-bottom:5px; font-weight:bold;">Purpose:</label>
+                        <input type="text" id="reservationPurpose" placeholder="Class, Meeting, Event..." style="width:100%; padding:8px; border:1px solid #ddd; border-radius:5px;">
+                    </div>
+                    
+                    <div style="margin:15px 0;">
+                        <label style="display:block; margin-bottom:5px; font-weight:bold;">Date:</label>
+                        <input type="date" id="reservationDate" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:5px;">
+                    </div>
+                    
+                    <div style="display:flex; gap:10px; margin:15px 0;">
+                        <div style="flex:1;">
+                            <label style="display:block; margin-bottom:5px; font-weight:bold;">Start Time:</label>
+                            <input type="time" id="reservationStart" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:5px;">
+                        </div>
+                        <div style="flex:1;">
+                            <label style="display:block; margin-bottom:5px; font-weight:bold;">End Time:</label>
+                            <input type="time" id="reservationEnd" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:5px;">
+                        </div>
+                    </div>
+                    
+                    <div style="display:flex; gap:10px; margin-top:20px;">
+                        <button onclick="submitReservation('${roomCode}', '${roomName}')" style="flex:1; padding:10px; background:#1a2a6c; color:white; border:none; border-radius:5px; cursor:pointer;">Confirm Reserve</button>
+                        <button onclick="closeReservationModal()" style="flex:1; padding:10px; background:#666; color:white; border:none; border-radius:5px; cursor:pointer;">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+        
+        // Set default date to today
+        document.getElementById('reservationDate').value = new Date().toISOString().split('T')[0];
+    }
+
+    async function submitReservation(roomCode, roomName) {
+        const purpose = document.getElementById('reservationPurpose').value;
+        const date = document.getElementById('reservationDate').value;
+        const startTime = document.getElementById('reservationStart').value;
+        const endTime = document.getElementById('reservationEnd').value;
+        
+        if (!purpose || !date || !startTime || !endTime) {
+            alert('Please fill all fields');
+            return;
+        }
+        
+        try {
+            const response = await fetch('/api/reserve-room', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    room_id: roomCode,
+                    purpose: purpose,
+                    date: date,
+                    start_time: startTime,
+                    end_time: endTime
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                alert('✅ Room reserved successfully!\n\n' +
+                      `Room: ${roomName}\n` +
+                      `Purpose: ${purpose}\n` +
+                      `Date: ${date}\n` +
+                      `Time: ${startTime} - ${endTime}`);
+                closeReservationModal();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        } catch (error) {
+            alert('Error reserving room: ' + error);
+        }
+    }
+
+    function closeReservationModal() {
+        const modal = document.getElementById('reservationModal');
+        if (modal) {
+            modal.remove();
+        }
+    }
+
+    // Auto-find rooms when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        findRooms();
+    });
+    </script>
+
+    <style>
+    .room-card {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 15px;
+        margin: 10px 0;
+        background: white;
+    }
+
+    .room-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+    }
+
+    .capacity {
+        background: #e3f2fd;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+    }
+
+    .room-details {
+        color: #666;
+        font-size: 14px;
+        margin-bottom: 10px;
+    }
+
+    .btn-small {
+        padding: 8px 15px;
+        background: #1a2a6c;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 12px;
+        transition: all 0.3s;
+    }
+
+    .btn-small:hover {
+        background: #0d1a4d;
+        transform: translateY(-1px);
+    }
+    </style>
+</body>
+</html>
